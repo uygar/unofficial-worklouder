@@ -8,10 +8,10 @@ input-app/extracted/
 input-app/wl-device-kit-src/
 
 # Build output and caches
-creator-micro-2/firmware/.pio/
-creator-micro-2/firmware/sdkconfig.test-*
-creator-micro-2/firmware/dependencies.lock
-creator-micro-2/firmware/managed_components/
+*/firmware/.pio/
+*/firmware/sdkconfig.test-*
+*/firmware/dependencies.lock
+*/firmware/managed_components/
 __pycache__/
 .DS_Store
 

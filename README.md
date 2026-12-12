@@ -30,7 +30,8 @@ useful contribution.
 | If you want to | Start with | State |
 |---|---|---|
 | Write your own firmware for the Creator Micro 2 | [`creator-micro-2/`](creator-micro-2/): pin map, key layout, safe charger setup, and a test firmware to build on | the test firmware builds; it checks the hardware and is not a keyboard |
-| Write firmware for a Nomad E V2, Knob or XYZ | the hardware maps in [`nomad-e-v2/`](nomad-e-v2/), [`knob/`](knob/), [`xyz/`](xyz/) | pin maps and tables only, no code yet |
+| Write your own firmware for the Nomad E V2 | [`nomad-e-v2/`](nomad-e-v2/): pin map, display and lighting details, and a test firmware to build on | the test firmware builds; it checks the hardware and is not a keyboard |
+| Write firmware for a Knob or XYZ | the hardware maps in [`knob/`](knob/) and [`xyz/`](xyz/) | pin maps and tables only, no code yet |
 | Control a device from your own program | [`unofficial-wl-device-kit/`](unofficial-wl-device-kit/): switch layers, read status, read and write files, send media information | tested against the documented protocol |
 | Build your own keymap editor, or edit the keymap by hand | [`notes/config-and-commands.md`](notes/config-and-commands.md): every field of the keymap, smart action and lighting files | read from the firmware |
 | Add Bluetooth to your firmware, or keep existing pairings | the notes in [`creator-micro-2/notes/`](creator-micro-2/notes/) | read from the firmware |
@@ -63,7 +64,8 @@ source code, and a converter for the pictures shown on displays.
 | `tools/ghidra-xtensa-salt.patch` | teaches Ghidra's Xtensa language the two ESP32-S3 instructions it lacks |
 | `notes/config-and-commands.md` | keymap, smart action and lighting file formats; further device commands |
 | `creator-micro-2/` | Creator Micro 2: pin map, flash layout, analysis tools, test firmware, notes on Bluetooth and charging |
-| `nomad-e-v2/`, `knob/`, `xyz/` | hardware maps of the Nomad E V2, Knob and XYZ |
+| `nomad-e-v2/` | Nomad E V2: hardware map, test firmware |
+| `knob/`, `xyz/` | hardware maps of the Knob and XYZ |
 | `unofficial-wl-device-kit/` | our own client library for the host protocol described below |
 
 ## Devices
@@ -88,7 +90,8 @@ number are 0.
 
 Each unit also carries its identity in the chip's user-data eFuse block: product in
 word 6 bits 7:0, variant in word 6 bits 15:8, vendor in word 7 bits 23:16, and a 32-bit
-serial number split across the two words.
+serial number split across the two words. Two product numbers are known from start-up
+checks in the firmware: 3 is the Creator Micro 2, 4 the XYZ.
 
 ## The Input app
 
@@ -174,9 +177,9 @@ text from the first `{` until it parses as JSON.
 | `fs.writebin` | `file`, `data`, `offset`, `append`, `completed`, `tx` | write one base64 chunk |
 | `fs.delete`, `fs.rmdir` | `file` or `path` | remove a file or folder |
 | `fs.txbegin`, `fs.txcommit` | none, then `tx` | group several file writes into one commit |
-| `mp.write_info` | `song_title`, `artist`, `total_duration`, `elapsed`, `is_playing` | track details for the media player |
+| `mp.write_info` | `song_title`, `artist`, `total_duration`, `elapsed`, `is_playing` | track details for the media player; both times in seconds |
 | `mp.write_artwork` | `data`, `offset`, `size` | artwork in base64 chunks; `size` is the total |
-| `media.state.update` | `q`, `r`, then `present`, `title`, `artist`, `art`, `playing`, `pos`, `dur` | answer to `media.state.get`; the reply acknowledges a revision in `r` |
+| `media.state.update` | `q`, `r`, then `present`, `title`, `artist`, `art`, `playing`, `pos`, `dur` | answer to `media.state.get`; the reply acknowledges a revision in `r`. `pos` and `dur` are milliseconds |
 | `media.cover.chunk` | `key`, `offset`, `size`, `crc`, `data` | answer to `media.cover.get`: 1536-byte chunks, CRC-32 of the whole image; the reply gives the next `offset`, or -3 to stop |
 | `appmgr.list_active`, `appmgr.list_installed` | none | apps on devices with a display |
 | `ui.active_screen`, `ui.home_accent_color` | none, `color` | current screen (`screen_name` in the reply) and accent colour |

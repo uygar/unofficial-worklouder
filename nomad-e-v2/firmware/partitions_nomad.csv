@@ -1,0 +1,16 @@
+# Flash layout for custom firmware on the Nomad E V2 (16 MB flash).
+#
+# The app sits where the stock app sits, so the stock merged image can simply be
+# written back at 0x0 to restore the device.
+#
+# The stock firmware's own data regions are declared with private subtypes so that
+# nothing in this firmware mounts, migrates or erases them. Our own NVS lives in flash
+# the stock layout never uses.
+#
+# Name,     Type, SubType, Offset,   Size
+phy_init,   data, phy,     0xf000,   0x1000,
+factory,    app,  factory, 0x10000,  0x800000,
+wl_nvs,     data, 0x40,    0x810000, 0x20000,
+wl_fs,      data, 0x41,    0x830000, 0x200000,
+wl_cdump,   data, 0x42,    0xa30000, 0x10000,
+nvs,        data, nvs,     0xa40000, 0x6000,

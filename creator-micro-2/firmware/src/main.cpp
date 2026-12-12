@@ -26,6 +26,7 @@
 #include "driver/rmt_tx.h"
 #include "driver/rtc_io.h"
 #include "esp_adc/adc_oneshot.h"
+#include "esp_efuse.h"
 #include "esp_rom_sys.h"
 #include "esp_system.h"
 #include "esp_timer.h"
@@ -406,8 +407,18 @@ void scanI2C() {
 
 // ---- console ---------------------------------------------------------------------
 
+void printIdentity() {
+    // Read-only: product, variant and vendor numbers from the chip's user-data eFuses. Stock
+    // refuses to run unless the product is 3.
+    const uint32_t word6 = esp_efuse_read_reg(EFUSE_BLK3, 6);
+    const uint32_t word7 = esp_efuse_read_reg(EFUSE_BLK3, 7);
+    printf("eFuse identity: product %u (Creator Micro 2 is 3), variant %u, vendor %u\n", (unsigned)(word6 & 0xFF),
+           (unsigned)((word6 >> 8) & 0xFF), (unsigned)((word7 >> 16) & 0xFF));
+}
+
 void printHelp() {
     printf("\nCreator Micro 2 hardware test\n");
+    printIdentity();
     printf("  h  this help\n");
     printf("  s  status: every input level and both ADC readings\n");
     printf("  i  scan the I2C bus (SDA 8, SCL 18) and list responding addresses\n");

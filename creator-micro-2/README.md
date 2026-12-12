@@ -88,7 +88,7 @@ in the stock keymap JSON.
 Stock debounce defaults are 16 ms lock after a press, 12 ms low to release, and 40 ms
 re-press window. The encoder counts four transitions per step; the direction in which
 GPIO 12 changes first sends Volume Up on stock firmware. Clockwise is reported to be
-volume up, so that direction should be clockwise.
+volume up, so that direction is probably clockwise; the test firmware shows it.
 
 ### Charger
 
@@ -124,7 +124,8 @@ list and key codes are in the [repository README](../README.md). The firmware im
 contains more method names than the app uses, among them `sys.time`,
 `sys.charger_diagnostic`, `kb.debounce`, `kb.bounce`, `pm.config`, `pm.state`,
 `joystick.calibrate`, `joystick.deadzone`, `mouse.config`, `ble.params`, `ble.ring`
-and the `sentry.*` crash-report calls. Their parameters have not been mapped.
+and the `sentry.*` crash-report calls. They are described in
+[notes/config-and-commands.md](../notes/config-and-commands.md).
 
 ## Stock behaviour
 
@@ -164,7 +165,8 @@ pass each.
   strobes one line at a time, 2 ms apart while keys are active.
 - **USB:** cable detection is debounced for 500 ms. HID report sizes are 8 bytes
   (keyboard), 2 (consumer), 63 with report ID 6 (vendor) and 7 (mouse).
-- **Identity:** vendor and variant come from `/fs/board_info.json`, falling back to
+- **Identity:** the product number in the eFuses must be 3, otherwise the firmware logs
+  the mismatch, waits 5 s and restarts. Vendor and variant come from `/fs/board_info.json`, falling back to
   the eFuses. There is no external clock chip; an unset clock starts at 2025-01-01.
 
 ## Folder layout
@@ -322,4 +324,3 @@ Notes:
 - Everything above still needs confirming on a device.
 - The model of the touch IC.
 - What the charger's two configuration resistors select on this board (register `0xCC`).
-- Parameters of the firmware-only host commands.

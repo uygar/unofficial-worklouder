@@ -89,9 +89,10 @@ naming)*.
 | `buttons` | array holding **one** row; only `buttons[0]` is read | `[]` | one row of 4 |
 | `joystick` | object | yes | parsed, but absent from the defaults; the device has none |
 
-An encoder triple is two turning directions, then the press. Which physical direction
-comes first is not settled: the default keymaps put volume up first, while the Codex
-default puts `KV_OAI_ENC_CC` first.
+An encoder triple is two turning directions, then the press. The first entry is probably
+clockwise: the Creator Micro 2 default is Volume Up, Volume Down, Play, and turning it
+clockwise is reported to raise the volume. One thing speaks against it: the Codex default
+puts `KV_OAI_ENC_CC` first, which reads like counter-clockwise. To be settled on a device.
 
 (CM2 `0x42061e48`, NV2 `0x4207f150`; defaults at CM2 `0x3c112074`, `0x3c112a00` and
 NV2 `0x3c1d232c`, `0x3c1d2fc0`.)
@@ -625,7 +626,7 @@ A name is 1 to 15 printable ASCII characters and may not start or end with a spa
 | Method | Parameters | Effect |
 |---|---|---|
 | `sys.time` | all seven are required: `h` 1 to 12, `mi` 0 to 59, `pm` true or false, `wd` 1 (Monday) to 7 (Sunday), `d`, `mo` 1 to 12, `y` 0 to 99 | sets the clock; it cannot read it. The date must exist and `wd` must match it. Reply `{"status":"ok"}` (CM2 `0x4204afec`, NV2 `0x42061508`) |
-| `joystick.calibrate` | none; let go of the stick first | measures the centre for up to half a second. Reply `status`, `x`, `y` (raw values, 0 to 4095), or `status` `error` with a message: centre out of window, rail off, timed out. No write to NVS was found, so the result probably lasts until restart *(inferred)* (CM2 `0x4200cae4`, `0x42008ef4`) |
+| `joystick.calibrate` | none; let go of the stick first | measures the centre for up to half a second. Reply `status`, `x`, `y` (raw values, 0 to 4095), or `status` `error` with a message: centre out of window, rail off, timed out. The centre is saved in NVS as `center_x` and `center_y` and survives a restart (CM2 `0x42008ef4`, `0x4200bd90`) |
 | `kb.pl.set` | `p`, `l`, at least one | `p` is 0-based, `l` is 1-based. The profile choice is stored (CM2 `0x4205e7f0`) |
 | `host.focused_app` | `process`, `path` | see linked apps. The reply is empty (CM2 `0x4205d9a8`) |
 | `sys.selftest` | `stop` true to end (Creator Micro 2) | starts or ends the hardware test. Keys stop typing while it runs *(inferred)*. Reply `status`, and `running` on Creator Micro 2 (CM2 `0x4200fca0`, NV2 `0x420186d8`) |
@@ -689,16 +690,15 @@ forwards the content to a web form on the internet.
 
 ## What could not be determined
 
-1. Which physical turning direction is the first entry of an encoder triple.
-2. Whether `joystick.calibrate` survives a restart. The code suggests not.
-3. The meaning of `a` and `b` in `ble.ring` events, and of `credit_s` in `pm.state`.
-4. What exactly `magic` does in each lighting effect.
-5. What happens after `fs.format` without a restart: the keymap file is recreated at the
+1. Which physical turning direction is the first entry of an encoder triple (part 1).
+2. The meaning of `a` and `b` in `ble.ring` events, and of `credit_s` in `pm.state`.
+3. What exactly `magic` does in each lighting effect.
+4. What happens after `fs.format` without a restart: the keymap file is recreated at the
    next start, but the running device was not followed further.
-6. How long an abandoned `fs.txbegin` keeps its files locked.
-7. Which screen `sys.dfu` opens on Nomad E V2.
-8. Parameters of `v.oai.rgbcfg` and `v.oai.thstatus`, and the value lists for
+5. How long an abandoned `fs.txbegin` keeps its files locked.
+6. Which screen `sys.dfu` opens on Nomad E V2.
+7. Parameters of `v.oai.rgbcfg` and `v.oai.thstatus`, and the value lists for
    `ui.wallpaper_background`.
-9. For the shared methods the Nomad handlers were compared with the Creator Micro 2 ones
+8. For the shared methods the Nomad handlers were compared with the Creator Micro 2 ones
    by their key names and limits, which are identical, not read line by line.
-10. Everything above still needs a check on real hardware.
+9. Everything above still needs a check on real hardware.

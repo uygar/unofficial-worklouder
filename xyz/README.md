@@ -441,5 +441,6 @@ Constants inside code:
 - Whether a button reaches GPIO 0. Without one, the only known ways into the bootloader
   are `sys.bootloader` and the chip's own USB device.
 - Whether the 16-bit debounce fault is noticeable in use.
-- Whether a later XYZ firmware exists. The siblings' revisions add most of what is
-  missing here, so host software should test for features instead of assuming this list.
+- What a later firmware will change. 0.1.2 was still the newest release in December 2026.
+  The siblings' revisions add most of what is missing here, so host software should test
+  for features instead of assuming this list.

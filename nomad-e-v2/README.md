@@ -10,9 +10,9 @@ are those used for the [Creator Micro 2](../creator-micro-2/README.md).
 
 > **Status: nothing here has been run on a device.** Every fact was read out of the
 > stock firmware. Items marked ✓ were checked a second time directly against the
-> image; the rest come from one analysis pass each. There is no test firmware for this
-> device yet. The Creator Micro 2 test firmware must not be flashed to it: the pin
-> maps differ.
+> image; the rest come from one analysis pass each. The [test firmware](#test-firmware)
+> builds, and exists to confirm these facts on a real device. Do not flash the Creator
+> Micro 2 test firmware to this keyboard: the pin maps differ.
 
 The stock firmware and its decompilation are not part of this repository.
 
@@ -55,6 +55,9 @@ Before deep sleep and at boot the firmware drives GPIO 47, 43, 3, 46, 9, 11, 12,
 
 ## Pins on the expanders
 
+Directions, pull-ups and functions ✓. Both chips run with `IOCON` = `0x48`: interrupt
+outputs joined, address pins in use. Stock looks for each chip on all eight addresses.
+
 | IOX1 (chip select GPIO 45) | Function |
 |---|---|
 | GPA0 / GPA1 / GPA2 | encoder 0 switch / X / Y |
@@ -67,7 +70,7 @@ Before deep sleep and at boot the firmware drives GPIO 47, 43, 3, 46, 9, 11, 12,
 | IOX2 (chip select GPIO 14) | Function |
 |---|---|
 | GPA0 | charge enable, 1 = charging allowed |
-| GPA1..GPA7 | matrix columns 0..6, inputs with pull-up |
+| GPA1..GPA7 | matrix columns 0..6, inputs; the pull-ups are switched on only when the key scan starts |
 | GPB0..GPB7 | matrix columns 7..14, inputs with pull-up |
 
 ## Key matrix
@@ -99,7 +102,8 @@ after it shift left by one, and row 2 column 14 becomes column 13.
 Three, read through IOX1. The state is `(X << 1) | Y`, decoded with the table
 `0 -1 1 0 / 1 0 0 -1 / -1 0 0 1 / 0 1 -1 0` ✓; one step is emitted per two transitions.
 The direction in which X changes first is "+1" and sends the first entry of the
-encoder's triple in the keymap. The switches read low when pressed.
+encoder's triple in the keymap, probably clockwise ([configuration
+notes](../notes/config-and-commands.md)). The switches read low when pressed.
 
 ## Display
 
@@ -108,7 +112,7 @@ encoder's triple in the keymap. The switches read low when pressed.
 | Controller | ST7789 through ESP-IDF's `esp_lcd`, Intel 8080 bus, 8 data lines, 16 MHz |
 | Geometry | 170 x 320 portrait, x offset 35, no rotation |
 | Colour | RGB565, bytes swapped on the wire, colour inversion on |
-| Init | sleep out, memory access 0x00, pixel format 0x55, 0xB0 = 00 F0, inversion on, 0xC6 = 0x15, 0xBC = 0xFC, display on |
+| Init ✓ | reset low 20 ms, high 120 ms, then: sleep out, memory access 0x00, pixel format 0x55, 0xB0 = 00 F0, inversion on, 0xC6 = 0x15, 0xBC = 0xFC, display on |
 | Tearing | no tearing-effect pin; the scan line is read back over RD at frame start |
 | Graphics | LVGL 9, partial refresh, two 80-line buffers |
 
@@ -129,7 +133,10 @@ encoder's triple in the keymap. The switches read low when pressed.
 - Two IS31FL3733 chips at I2C addresses `0x50` and `0x53`.
 - Each register write first unlocks (`0xFE` ← `0xC5`) and selects a page (`0xFD`).
   Start-up: reset, global current `0xFF`, all PWM values 0, all LEDs enabled.
-- A frame is 192 PWM bytes per chip, sent every 16 ms.
+- A frame is 192 PWM bytes per chip, sent every 16 ms. The blue byte of an LED is at
+  `group * 48 + column`, green 16 bytes later, red 32 ✓. On the first chip the key rows
+  0 to 3 are groups 3, 2, 1, 0, with the key's matrix column as `column`. The bottom row
+  is group 3, columns 2 to 11 of the second chip.
 - All 68 are key LEDs, one per key position, numbered row by row ✓. A coordinate table
   at `0x3c24e188` (68 entries of three floats: x, y, 0) puts them in rows of 14, 15, 14,
   15 and 10, with gaps where the key matrix has gaps.
@@ -159,6 +166,37 @@ encoder's triple in the keymap. The switches read low when pressed.
 README. `ui.active_screen` answers with `id`, `bundle` and `name`. The firmware can
 also register commands at run time for on-device apps, so this list may be incomplete.
 
+## Test firmware
+
+`firmware/` is a PlatformIO project on ESP-IDF 6.1.0 that exercises the hardware and
+reports on the USB serial console: every key with its matrix position and switch number,
+the three encoders, the four buttons, the power switch and USB detect. A test light walks
+over all 68 LEDs in red, green and blue, and a held key lights up white, which checks the
+key-to-LED map. The display shows colour bars in a one-pixel frame. It is not a keyboard
+and sends no HID reports.
+
+What keeps it safe to try:
+
+- It talks to the two I/O expanders first. If they do not answer, it reports that this is
+  not a Nomad E V2 and drives no other pin.
+- It switches charging off before anything else and never talks to the charger. The
+  battery does not charge while it runs, so use it with the cable attached.
+- It stops the co-processor program stock leaves behind and releases locked pins.
+- It leaves the stock NVS and file system alone, and keeps the app at the stock address.
+
+Build and flash it like the [Creator Micro 2 test
+firmware](../creator-micro-2/README.md#test-firmware), from this folder: the same two
+environments, the same backup step first, and `firmware_0.4.0_merged.bin` to go back to
+stock. The notes there about paths with spaces and Python versions apply too.
+
+| Key | Console command |
+|---|---|
+| `h`, `s` | help, status |
+| `i` | scan the I2C bus; `0x36`, `0x37`, `0x50` and `0x53` should answer |
+| `t` | find out which expander drives which interrupt line |
+| `l`, `d`, `z` | key lights on or off, next display picture, buzzer |
+| `b` | restart into download mode; holding the top-left key during power-up does the same |
+
 ## Reported, not checked here
 
 Relayed by an owner from public product information; none of it was verified against the
@@ -180,8 +218,7 @@ firmware unless noted.
 ## Open questions
 
 - Everything above still needs confirming on a device.
-- Which expander interrupt line is GPIO 1 and which is GPIO 2.
-- Which physical direction of each encoder is "+1".
-- Units of the media position and duration fields.
+- Which expander interrupt line is GPIO 1 and which is GPIO 2. The test firmware can find
+  out (`t` on its console).
 - Why some MAX77972 options are set as they are; register names are in the Creator Micro 2
   [charger notes](../creator-micro-2/notes/charger-registers.md), from the same driver.

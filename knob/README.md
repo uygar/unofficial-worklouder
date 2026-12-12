@@ -369,8 +369,8 @@ segment list in `stock/layout.json`, which also records the SHA-256 above.
 ## Open questions
 
 - Everything above still needs confirming on a device.
-- Whether a unit sold as the first Nomad E can run this image. It would report a Knob
-  product id, and nothing in the image says which board such a unit has.
+- Whether the first Nomad E shares this board. It has firmware of its own (0.9.0 is the
+  newest in the vendor's `nomad-e-fw-releases`), so this image is not meant for it.
 - Which product has vendor 1, and which units have variant 2.
 - How the ANSI board is wired in row 4. The ANSI keymap puts Z at column 1, while the LED
   table, which is laid out for ISO, has the extra ISO key there. Either the ANSI board

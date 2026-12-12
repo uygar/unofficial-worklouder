@@ -1,0 +1,2 @@
+# Console on the built-in USB-Serial-JTAG device.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y

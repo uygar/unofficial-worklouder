@@ -299,10 +299,10 @@ Further risks:
   `0x50000000`. ESP-IDF itself has 36 bytes there. The bootloader would overwrite the
   start of a program whose timer is still running, and the ULP would then execute
   data **(inferred)**.
-- `firmware/src/main.cpp` does not stop the ULP or release pad holds, has no ULP
-  area reserved in its sdkconfig files, and reads GPIO 2 at boot to decide whether to
-  enter download mode. With a leftover rescue program, holding the button would
-  bounce between download mode and a ULP reset.
+- A firmware that reads GPIO 2 at boot to enter download mode would, with a leftover
+  rescue program, bounce between download mode and a ULP reset. The test firmware in
+  `firmware/` had this problem. It now stops the ULP, releases the pads first and
+  reserves the same 2 KB, which places its own RTC data at `0x50000800`.
 - A leftover guard (mode 2) resets on five quick presses and sets `SW_CPU_INT` on
   every edge; a leftover USB watcher (mode 1) keeps forcing the D+ pad into RTC mode.
   Neither state is reachable in normal use, because stock replaces them before the
@@ -384,5 +384,3 @@ and is a false hit.
 - Whether a battery-equipped unit has any way to power-cycle the chip, and so how long
   leftover RTC state can persist.
 - ROM behaviour towards RTC memory: the ROM is not part of the image.
-- The memory map of the test firmware was not checked against a build; the overlap
-  with `0x50000000` is derived from its configuration files.
