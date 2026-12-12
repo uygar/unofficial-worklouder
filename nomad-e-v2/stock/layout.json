@@ -1,0 +1,152 @@
+{
+  "file": {
+    "size": 6382624,
+    "sha256": "b9cd892020ec95a2b3b1c27301433b9ed76605d69bdfad8892a8c2ebdd02291b"
+  },
+  "bootloader": {
+    "offset": 0,
+    "segments": [
+      {
+        "vaddr": 1070475296,
+        "size": 6040,
+        "file_offset": 32
+      },
+      {
+        "vaddr": 1077708544,
+        "size": 4164,
+        "file_offset": 6080
+      },
+      {
+        "vaddr": 1077720832,
+        "size": 14152,
+        "file_offset": 10252
+      }
+    ],
+    "entry": 1077709224,
+    "chip": "ESP32-S3",
+    "spi_mode": "DIO",
+    "flash_size": "16MB",
+    "flash_freq": "80MHz",
+    "min_chip_rev_full": 0,
+    "max_chip_rev_full": 65535,
+    "hash_appended": true,
+    "checksum_ok": true,
+    "sha256_ok": true,
+    "length": 24448,
+    "desc": {
+      "version": 1,
+      "idf_ver": "6.1.0",
+      "date_time": "Dec  5 2026 23:03:59"
+    }
+  },
+  "partitions": [
+    {
+      "label": "phy_init",
+      "type": "data",
+      "subtype": "phy",
+      "offset": 61440,
+      "size": 4096,
+      "flags": 0
+    },
+    {
+      "label": "factory",
+      "type": "app",
+      "subtype": "factory",
+      "offset": 65536,
+      "size": 8388608,
+      "flags": 0
+    },
+    {
+      "label": "nvs",
+      "type": "data",
+      "subtype": "nvs",
+      "offset": 8454144,
+      "size": 131072,
+      "flags": 0
+    },
+    {
+      "label": "fs",
+      "type": "data",
+      "subtype": "spiffs",
+      "offset": 8585216,
+      "size": 2097152,
+      "flags": 0
+    },
+    {
+      "label": "coredump",
+      "type": "data",
+      "subtype": "coredump",
+      "offset": 10682368,
+      "size": 65536,
+      "flags": 0
+    }
+  ],
+  "apps": [
+    {
+      "label": "factory",
+      "offset": 65536,
+      "segments": [
+        {
+          "vaddr": 1008533536,
+          "size": 4336452,
+          "file_offset": 65568
+        },
+        {
+          "vaddr": 1070204160,
+          "size": 26304,
+          "file_offset": 4402028
+        },
+        {
+          "vaddr": 1077362688,
+          "size": 28132,
+          "file_offset": 4428340
+        },
+        {
+          "vaddr": 1107296288,
+          "size": 1838164,
+          "file_offset": 4456480
+        },
+        {
+          "vaddr": 1077390820,
+          "size": 87808,
+          "file_offset": 6294652
+        },
+        {
+          "vaddr": 1342179328,
+          "size": 4,
+          "file_offset": 6382468
+        },
+        {
+          "vaddr": 1342179456,
+          "size": 36,
+          "file_offset": 6382480
+        },
+        {
+          "vaddr": 1611653120,
+          "size": 56,
+          "file_offset": 6382524
+        }
+      ],
+      "entry": 1077386704,
+      "chip": "ESP32-S3",
+      "spi_mode": "DIO",
+      "flash_size": "16MB",
+      "flash_freq": "80MHz",
+      "min_chip_rev_full": 0,
+      "max_chip_rev_full": 65535,
+      "hash_appended": true,
+      "checksum_ok": true,
+      "sha256_ok": true,
+      "length": 6317088,
+      "desc": {
+        "secure_version": 0,
+        "version": "0.4.0",
+        "project_name": "nomad-e-v2-fw",
+        "time": "23:03:05",
+        "date": "Dec  5 2026",
+        "idf_ver": "6.1.0",
+        "app_elf_sha256": "058ffc62daac849fdd1a6c0f8eb88a74b225e36f158ab054b77fcb8c64bac988"
+      }
+    }
+  ]
+}

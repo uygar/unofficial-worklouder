@@ -1,0 +1,2 @@
+# Console on the USB-OTG device (CDC).
+CONFIG_ESP_CONSOLE_USB_CDC=y

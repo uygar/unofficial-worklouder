@@ -1,0 +1,19 @@
+--- a/Ghidra/Processors/Xtensa/data/languages/xtensaInstructions.sinc
++++ b/Ghidra/Processors/Xtensa/data/languages/xtensaInstructions.sinc
+@@ -845,6 +845,16 @@
+ # MUL16U - Multiply 16-bit Unsigned (RRR), pg. 437.
+ :mul16u ar, as, at is op2 = 0b1100 & op1 = 0b0001 & ar & as & at & op0 = 0 {
+ 	ar = zext(as:2) * zext(at:2);
++}
++
++# SALT - Set AR if Less Than, signed (RRR). ESP32-S3 (LX7); added locally, absent from the Ghidra release.
++:salt ar, as, at is op2 = 0b0111 & op1 = 0b0010 & ar & as & at & op0 = 0 {
++	ar = zext(as s< at);
++}
++
++# SALTU - Set AR if Less Than, unsigned (RRR). ESP32-S3 (LX7); added locally, absent from the Ghidra release.
++:saltu ar, as, at is op2 = 0b0110 & op1 = 0b0010 & ar & as & at & op0 = 0 {
++	ar = zext(as < at);
+ }
+ 
+ # MULL - Multiply Low (RRR), pg. 450.
