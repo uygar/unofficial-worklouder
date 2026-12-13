@@ -207,13 +207,37 @@ firmware unless noted.
 - The display stands upright, which matches the portrait geometry in the code.
 - The buzzer is only heard in the Pomodoro screen.
 - The board has a RESET button under the space bar, on the left. The one to its right is
-  very probably BOOT. The firmware cannot settle it: no use of GPIO 0, the boot pin, was
-  found, but the Creator Micro 2 firmware does not use it either, and that board does
-  have a BOOT button. To find out without writing anything, hold the right button, press
-  and release RESET, then let go: if the keyboard comes back as USB device `303A:1001`,
-  it is BOOT. Pressing RESET alone returns to stock.
+  very probably BOOT: on the first Nomad E the two buttons in that place are printed RESET
+  and BOOT ([below](#compared-with-the-first-nomad-e)). The firmware cannot settle it: no
+  use of GPIO 0, the boot pin, was found, but the Creator Micro 2 firmware does not use it
+  either, and that board does have a BOOT button. To find out without writing anything,
+  hold the right button, press and release RESET, then let go: if the keyboard comes back
+  as USB device `303A:1001`, it is BOOT. Pressing RESET alone returns to stock.
 - Factory reset: on the Settings screen press the last two of the four buttons together,
   then hold OK for 5 s.
+
+## Compared with the first Nomad E
+
+No picture of the V2 board has been found. The first Nomad E (board marked "ANSI-revD") is
+shown opened in a [video review](https://www.youtube.com/watch?v=KcfnhaioqW4), from 9:05 to
+10:15. The first column below was read from that video, the second from the V2 firmware
+unless it says otherwise. The boards are related but not the same, so nothing here replaces
+a check on a V2.
+
+| | First Nomad E, seen on the board | Nomad E V2 |
+|---|---|---|
+| Processor | ESP32-S3-WROOM-1 module | ESP32-S3; module not seen |
+| Key numbering | S1..S57 and S59..S69 without S44, S59 at left shift | the same numbers in the same places |
+| LED drivers | two of the same size, one marked 3733 | two IS31FL3733 |
+| Encoders, buttons | 3 (ENC1..ENC3) and 4 (TS1..TS4, left to right, top row first) | 3 and 4 |
+| Buttons under the space bar | RESET on the left, BOOT on the right | RESET on the left (setup page) |
+| Slide switches | two: power, and a three-position one the setup page describes as Bluetooth 1 / cable / Bluetooth 2 | one, power; the product picture also shows one |
+| I/O expander | one chip with the size and pins of a 28-pin expander; marking not readable | two MCP23S17 |
+| Other chips | two 8-pin chips next to the module, purpose unknown | no counterpart found |
+| Battery | 2100 mAh (reviewer) | 3000 mAh |
+
+The V2 pin map needs two expanders. Only one was seen on the first model, so its keys are
+most likely wired differently. Do not flash firmware for one generation to the other.
 
 ## Open questions
 
